@@ -180,8 +180,14 @@ func weekTitle(_ start: Date, _ back: Int) -> String {
 struct WeekView: View {
     let acts: [Activity]
     let imperial: Bool
-    @State private var back = 0
+    @State private var back: Int
     @State private var hover: String?
+
+    init(acts: [Activity], imperial: Bool, back: Int = 0) {
+        self.acts = acts
+        self.imperial = imperial
+        _back = State(initialValue: back)
+    }
 
     var body: some View {
         let start = addDays(-7 * back, mondayOf(Date()))
@@ -592,7 +598,7 @@ struct Dashboard: View {
                 Text("Reading your activities from Strava…").foregroundStyle(.secondary)
             }
             TodayView(acts: acts, form: load.last?.form, imperial: model.cache.imperial)
-            WeekView(acts: acts, imperial: model.cache.imperial)
+            WeekView(acts: acts, imperial: model.cache.imperial, back: model.demo ? 1 : 0)  // demo: a full week
             LoadView(load: load, ftp: ftp, lthr: lthr)
             YearsView(years: yearCurves(acts, today: today))
             BestsView(rows: yearBests(acts, model.cache.curves, today: today), pending: model.pendingPower)
@@ -687,12 +693,23 @@ MainActor.assumeIsolated {
         }
         let dark = args.contains("dark")
         NSApplication.shared.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-        let view = Panel(model: model, scroll: false).background(dark ? Color(white: 0.12) : Color.white)
+        let view = Panel(model: model, scroll: false)
+            .background(RoundedRectangle(cornerRadius: 12).fill(dark ? Color(white: 0.16) : Color(white: 0.97)))
+            .padding(1)
             .environment(\.colorScheme, dark ? .dark : .light)
-        let r = ImageRenderer(content: view)
-        r.scale = 2
-        let png = NSBitmapImageRep(cgImage: r.cgImage!).representation(using: .png, properties: [:])!
-        try! png.write(to: URL(fileURLWithPath: args[2]))
+        // An offscreen window draws the real AppKit controls, which ImageRenderer leaves out.
+        let host = NSHostingView(rootView: view)
+        host.frame = NSRect(origin: .zero, size: host.fittingSize)
+        let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        window.isOpaque = false
+        window.backgroundColor = .clear
+        window.contentView = host
+        host.layoutSubtreeIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.5))  // let Charts finish its first layout
+        let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds)!
+        host.cacheDisplay(in: host.bounds, to: rep)
+        try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: args[2]))
         exit(0)
     }
     let app = NSApplication.shared

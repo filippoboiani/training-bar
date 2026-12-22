@@ -10,6 +10,13 @@ A menu bar app for macOS that shows your Strava training at a glance:
 
 Your data stays on your Mac. The app talks only to Strava.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
+  <img src="docs/screenshot-light.png" alt="Training Bar panel with demo data: today, last week, training load, year-on-year ride hours and power bests" width="460">
+</picture>
+
+The screenshot uses demo data. Make it again with `./build.sh` and `"build/Training Bar.app/Contents/MacOS/TrainingBar" --snapshot docs/screenshot-light.png` (add `dark` for the dark one).
+
 ## Install
 
 Run this in Terminal:
