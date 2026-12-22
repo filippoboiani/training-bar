@@ -12,11 +12,23 @@ Your data stays on your Mac. The app talks only to Strava.
 
 ## Install
 
-1. Download `TrainingBar.zip`, unzip it, and move **Training Bar** to Applications.
-2. The first time, right-click the app and choose **Open**. macOS asks once, because this build is not notarized.
-3. Click the bike icon in the menu bar and follow the steps to connect Strava.
+Run this in Terminal:
 
-Needs macOS 14 (Sonoma) or later.
+```bash
+curl -fsSL https://raw.githubusercontent.com/filippoboiani/training-bar/main/install.sh | bash
+```
+
+It builds the app on your Mac and puts it in Applications (or `~/Applications` if you cannot write to Applications), then opens it. Because it is built on your Mac, macOS opens it without a warning. Run it again to update.
+
+Needs macOS 14 (Sonoma) or later and the Xcode command line tools. If they are missing, the installer tells you to run `xcode-select --install`.
+
+To remove the app, its Keychain item and its cached data:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/filippoboiani/training-bar/main/install.sh | bash -s -- --uninstall
+```
+
+From a clone, `bash install.sh` builds from that folder.
 
 ## Connect Strava
 
